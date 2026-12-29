@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Media Landscape — A Systems Model of Attention, Polarization, and Information Flow</title>
+  <meta name="description" content="An open-source dynamical systems framework and empirical study testing how media and public attention interact across 15 years of broadcast television, 10 years of Wikipedia traffic, Hacker News, YouTube, Podcasts, and Substack." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for crisp math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, { delimiters: [ {left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false} ] });"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#">The Media Landscape</a>
+      <nav class="topbar-links" aria-label="Primary">
+        <a href="#overview">Summary</a>
+        <a href="#feedback">Feedback</a>
+        <a href="#polarization">Polarization</a>
+        <a href="#platforms">Platforms</a>
+        <a href="#information-flow">Flow</a>
+        <a href="https://github.com/beegieb/media-landscape" class="btn-repo" id="repo-link" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="eyebrow">Open-Source Empirical Systems Study</span>
+      <h1>The Media Landscape: How Attention, Polarization, and Information Flow Actually Work</h1>
+      <p class="hero-lead">
+        Modern public debate often feels chaotic—stories erupt out of nowhere, rival networks appear to live in different worlds, and boring infrastructure issues vanish beneath daily outrage. This project builds a transparent mathematical model of media–audience dynamics from first principles and tests every claim against 15 years of public cross-platform data.
+      </p>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-value">15 Years</div>
+          <div class="stat-label">National cable &amp; broadcast TV transcripts (2010–2024, 13 channels)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">10 Years</div>
+          <div class="stat-label">Wikipedia attention &amp; 21-article US-News basket (2017–2026)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">1,680 hrs</div>
+          <div class="stat-label">Exact-hour breaking-news coupling (15,690 Wiki edits &amp; 13,496 HN items)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">26,000+</div>
+          <div class="stat-label">HN stories, long-form YouTube videos, podcasts, &amp; Substack essays</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">349 Edges</div>
+          <div class="stat-label">Substack creator-to-creator subscriber recommendation graph</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">κ = 0.91</div>
+          <div class="stat-label">Double-blind 300-title semantic outrage benchmark</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="page-shell">
+    <aside class="toc" aria-label="Table of contents">
+      <p class="toc-title">Contents</p>
+      <ol>
+        <li><a href="#overview">Overview &amp; Scorecard</a></li>
+        <li><a href="#feedback">1. The Media–Audience Feedback Loop</a></li>
+        <li><a href="#structure">2. Broadcast vs. Cable vs. Solo Creators</a></li>
+        <li><a href="#attention-budget">3. Is Public Attention Zero-Sum?</a></li>
+        <li><a href="#polarization">4. The Geometry of Polarization</a></li>
+        <li><a href="#platforms">5. Platforms, Paywalls, &amp; Outrage</a></li>
+        <li><a href="#information-flow">6. Information Flow &amp; Network Bridges</a></li>
+        <li><a href="#reproducibility">7. Data, Methods, &amp; Reproducibility</a></li>
+      </ol>
+    </aside>
+
+    <main class="article">
+      <!-- OVERVIEW -->
+      <section id="overview">
+        <div class="section-kicker">Start Here</div>
+        <h2>Overview: Treating Media as a Measurable System</h2>
+        <p>
+          Discussions about the modern media environment usually default to villain stories: greedy platforms, biased journalists, or irrational audiences. Those narratives are emotionally satisfying, yet they rarely explain <em>why</em> the same patterns keep emerging across television, podcasts, newsletters, and social feeds regardless of who is in charge.
+        </p>
+        <p>
+          This study takes a different approach. Instead of moralizing, it models the media ecosystem as a <strong>coupled information system</strong>—media outlets and audiences continuously responding to each other under physical constraints like finite time, broadcast slots, platform ranking algorithms, and revenue models. Every theoretical hypothesis is written down explicitly, operationalized on public datasets, subjected to confound controls, and either refined or retired when the data pushes back.
+        </p>
+
+        <div class="callout callout-insight">
+          <div class="callout-title">Core Guiding Principle</div>
+          <p>
+            All models are wrong; some are useful. The goal here is mechanistic clarity—identifying the structural parameters that govern attention cycles, polarization, and collective problem-solving, and being completely transparent about where intuition held up and where real-world data forced a correction.
+          </p>
+        </div>
+
+        <h3>At a Glance: Hypotheses vs. Empirical Reality</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mechanism</th>
+                <th>Core Question</th>
+                <th>Verdict</th>
+                <th>What the Data Actually Shows</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Feedback Loop</strong></td>
+                <td>Do media and audiences amplify each other into runaway spirals?</td>
+                <td><span class="pill pill-confirmed">Confirmed (Damped)</span></td>
+                <td>Bidirectional 1–3 hour feedback is strongly real (zero timezone spillover), and 7.8× stronger on partisan cable than institutional TV—but always strictly damped ($R \le 0.20$ daily; $R \le 0.094$ hourly), never linearly explosive.</td>
+              </tr>
+              <tr>
+                <td><strong>Broadcast vs. Cable</strong></td>
+                <td>Does fragmented partisan media churn through stories faster?</td>
+                <td><span class="pill pill-revised">Sign Reversed</span></td>
+                <td>The opposite is true: compared with legacy broadcast (<code>ABC</code>, <code>CBS</code>, <code>NBC</code>, <code>PBS</code>), partisan cable has <strong>20–25% lower weekly dropout</strong> across every topic category—stickier multi-week obsession loops, not faster churn.</td>
+              </tr>
+              <tr>
+                <td><strong>Cross-Subsidy &amp; Niches</strong></td>
+                <td>Does unbundling kill boring-but-important coverage?</td>
+                <td><span class="pill pill-revised">Segregated, Not Killed</span></td>
+                <td>Legacy broadcast networks rank #1–#4 in America on absolute infrastructure airtime (2.2×–3.2× more than FOX/MSNBC). Fragmentation starved infrastructure on partisan cable, yet solo technical niches on Substack, Podcasts, and YouTube thrive independently.</td>
+              </tr>
+              <tr>
+                <td><strong>Attention Budget</strong></td>
+                <td>Do mega-crises crowd out competing news topics one-for-one?</td>
+                <td><span class="pill pill-revised">Elastic News / Fixed TV</span></td>
+                <td>Inside a closed 21-article US-News Wikipedia basket, crises <em>expand</em> total news attention ($\beta = +0.183, p &lt; 0.0001$) while competing news stays flat. Fixed-slot TV shows selective crowding-out on Abortion and Climate during non-COVID wars.</td>
+              </tr>
+              <tr>
+                <td><strong>Polarization Geometry</strong></td>
+                <td>Are partisan audiences fighting over the same agenda, or living in parallel worlds?</td>
+                <td><span class="pill pill-confirmed">15-Yr Structural Break</span></td>
+                <td>FOX and MSNBC tracked nearly identical agendas under both Obama ($\cos = 0.971$) and Trump ($0.980$), then abruptly diverged under Biden ($0.690$). Meanwhile, time-invariant framing valence tripled between 2017 and 2024 ($+0.81$).</td>
+              </tr>
+              <tr>
+                <td><strong>Platform Incentives</strong></td>
+                <td>Do recommendation feeds produce more outrage than subscription newsletters?</td>
+                <td><span class="pill pill-nuanced">Nuanced Confirmation</span></td>
+                <td>Double-blind 300-title scoring ($\kappa = 0.91$) proves YouTube and Podcasts carry significantly more semantic outrage than Substack even after stripping <code>ALL-CAPS</code>. On Hacker News, hard paywalls—not editorial bias—explain ~2/3 of legacy-news controversy.</td>
+              </tr>
+              <tr>
+                <td><strong>Cross-Cluster Flow</strong></td>
+                <td>Can ideas and facts cross ideological and technical boundaries?</td>
+                <td><span class="pill pill-confirmed">Bottleneck Confirmed</span></td>
+                <td>Same-day external shocks still synchronize rival TV networks (49–71%), but one-sided stories stay trapped (lags 1–5 at or below chance). On Substack, Left, Right, and Technical clusters share <strong>zero</strong> recommendations; Heterodox Policy is the sole bridge.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 1: FEEDBACK LOOP -->
+      <section id="feedback">
+        <div class="section-kicker">Section 01</div>
+        <h2>The Media–Audience Feedback Loop</h2>
+        <p>
+          Start with the simplest possible building block: a single topic—say, gun control, inflation, or an overseas war—and two time-varying quantities:
+        </p>
+        <ul>
+          <li><strong>Media emphasis $M(t)$:</strong> How heavily news outlets cover the topic at time $t$ (measured here as daily or hourly television airtime share).</li>
+          <li><strong>Audience attention $A(t)$:</strong> How actively the public seeks out or engages with the topic at time $t$ (measured via Wikipedia pageviews, Wikipedia hourly article edits, and Hacker News submissions/comments).</li>
+        </ul>
+        <p>
+          Neither moves in a vacuum. When audiences start searching for a topic, newsrooms notice rising demand and devote more airtime to it. When newsrooms cover a topic heavily, viewers notice and look it up. At the same time, both sides naturally lose interest unless continually reinforced—editorial desks move to the next headline, and audiences grow fatigued. Writing those four forces as a linear coupled dynamical system gives:
+        </p>
+
+        <div class="math-block">
+          $$\frac{dM}{dt} = k_{ma} A(t) - d_m M(t) + \epsilon_m(t)$$
+          $$\frac{dA}{dt} = k_{am} M(t) - d_a A(t) + \epsilon_a(t)$$
+        </div>
+
+        <div class="param-grid">
+          <div class="param-card">
+            <div class="param-symbol">$k_{ma}$ — Media Responsiveness</div>
+            <p>How strongly news outlets ramp up coverage when audience attention rises.</p>
+          </div>
+          <div class="param-card">
+            <div class="param-symbol">$d_m$ — Media Dropout</div>
+            <p>How quickly outlets drop a story in the absence of fresh audience reinforcement.</p>
+          </div>
+          <div class="param-card">
+            <div class="param-symbol">$k_{am}$ — Audience Susceptibility</div>
+            <p>How strongly media coverage pulls public attention toward the topic.</p>
+          </div>
+          <div class="param-card">
+            <div class="param-symbol">$d_a$ — Audience Dropout</div>
+            <p>How quickly public interest decays once coverage subsides.</p>
+          </div>
+        </div>
+
+        <p>
+          The behavior of this feedback loop hinges on a single dimensionless quantity—the <strong>coupling-to-decay ratio</strong> $R$ (or equivalently the Jacobian determinant $\Delta = d_m d_a - k_{ma} k_{am}$):
+        </p>
+        <div class="math-block">
+          $$R = \frac{k_{ma} \, k_{am}}{d_m \, d_a}$$
+        </div>
+        <p>
+          When <strong>$R &lt; 1$</strong> ($\Delta &gt; 0$), dropout beats coupling: external shocks ($\epsilon_m, \epsilon_a$) transiently amplify through the loop and then decay back to baseline. If <strong>$R &gt; 1$</strong> ($\Delta &lt; 0$), coupling overwhelms dropout and the linear system explodes exponentially until nonlinear saturation or audience exhaustion intervenes.
+        </p>
+
+        <h3>What 7.8 Years of Daily Data Show—and Why Daily Data Aren't Enough</h3>
+        <p>
+          We first fit leak-free daily Vector Autoregressions (VAR(1), trained on 2017–2022 and tested strictly out-of-sample on 2023–2024 with causal 90-day detrending and exact continuous-time matrix-logarithm mapping $J = \log(\Phi)$) across 14 topics pairing GDELT TV national airtime against Wikipedia pageviews:
+        </p>
+        <ul>
+          <li><strong>Real-world coupling is always firmly damped ($R &lt; 1$):</strong> Even at the peak of high-arousal topics, exact continuous-time $R$ tops out at <code>0.198</code> (Gun Control) and <code>0.182</code> (Ukraine War)—far below the $R = 1$ instability threshold. Prolonged media frenzies are not linear exponential blowups; they are the combination of <em>slow decay</em> (small $d_m, d_a$), <em>rapid intraday coupling</em>, and <em>repeated external shocks</em>.</li>
+          <li><strong>Out-of-sample predictive power is selective, not universal:</strong> Under autocorrelation-robust Newey-West HAC Diebold–Mariano tests and outlier-resistant MAE, adding yesterday's Wikipedia attention significantly improves next-day TV forecasts on <strong>Gun Control</strong> (<code>+2.31% RMSE / +2.06% MAE, p = 0.001</code>), <strong>Ukraine War</strong> (<code>+1.28% / +1.37%, p &lt; 0.001</code>), <strong>Border &amp; Immigration</strong> (<code>+0.62% / +0.78%, p &lt; 0.001</code>), and <strong>COVID-19</strong> (<code>+0.11%, p = 0.003</code>). On Gaza/Hamas, an apparent <code>+11.67%</code> RMSE gain turns out to be statistically insignificant (<code>HAC p = 0.128</code>), driven entirely by a single 25-day window after October 7, 2023 (post-November 1 gain is <code>-3.50%</code>). Boring infrastructure topics and several culture-war topics show zero daily out-of-sample gain.</li>
+          <li><strong>No same-topic predator–prey oscillation:</strong> Testing whether rival networks (<code>FOX News</code> vs. <code>MSNBC</code>) oscillate out of phase on the same topic finds <strong>0 out of 14</strong> complex-eigenvalue oscillations; instead, opposing networks couple positively on salience (<code>+0.11</code> to <code>+0.35</code>).</li>
+        </ul>
+
+        <h3>Resolving Intraday Feedback at Exact 1-Hour Resolution</h3>
+        <p>
+          Daily television data have a subtle measurement trap: GDELT logs clips in UTC, which means <strong>32.5% of FOX News prime-time airtime</strong> (7 PM–midnight US Eastern) lands in <code>00:00–04:59 UTC</code> of the <em>next</em> calendar day—making same-evening audience activity look as if it "predicted" next-day television.
+        </p>
+        <p>
+          To eliminate timezone spillover completely, we collected <strong>exact UTC-hour TV airtime</strong> paired against two timestamp-exact online audience streams—<strong>Wikipedia hourly article edits (15,690 edits)</strong> and <strong>Hacker News hourly stories &amp; comments (13,496 items)</strong>—across 10 major 7-day breaking-news crises (<em>Dobbs Leak, Dobbs Ruling, Uvalde, Nashville, Lewiston, Ukraine Invasion, Oct 7/Gaza, COVID Lockdowns, GPT-4 Launch, and the Texas Grid Freeze</em>; <code>1,680</code> total hours), removing US Eastern 24-hour diurnal cycles and event fixed effects.
+        </p>
+
+        <figure class="figure-card">
+          <img src="figures/fig1_intraday_feedback.png" alt="Hourly ET-adjusted intraday lead-lag profile and bidirectional 1-hour coupling coefficients across TV tiers" />
+          <figcaption>
+            <strong>Figure 1. Intraday media–audience coupling without timezone spillover.</strong>
+            <em>Panel A:</em> Diurnal-adjusted cross-correlation across 10 breaking-news weeks (<code>n = 1,680</code> hours); Wikipedia edits peak 1 hour ahead of TV (<code>r = +0.321</code>), while TV leads Hacker News by 1–2 hours (<code>r = +0.211</code>).
+            <em>Panel B:</em> 1-hour VAR(1) cross-coupling coefficients (HAC <code>maxlags = 12</code>). Bidirectional feedback is unmistakable on both streams, and <strong>7.8× stronger on Partisan Cable</strong> (<code>R_1h = 0.094</code>) than on Institutional TV (<code>R_1h = 0.012</code>).
+          </figcaption>
+        </figure>
+
+        <p>
+          With timezone artifacts gone, bidirectional intraday feedback is unambiguous:
+        </p>
+        <ul>
+          <li><strong>All National TV ↔ Wikipedia Hourly Edits:</strong> $k_{ma,\text{1h}} = +0.161$ ($p &lt; 0.0001$) and $k_{am,\text{1h}} = +0.088$ ($p &lt; 0.0001$); 3-hour Granger F-tests are significant in both directions ($p &lt; 0.0001$ and $p = 0.004$).</li>
+          <li><strong>All National TV ↔ Hacker News Activity:</strong> $k_{ma,\text{1h}} = +0.074$ ($p = 0.001$) and $k_{am,\text{1h}} = +0.089$ ($p &lt; 0.0001$).</li>
+          <li><strong>Partisan Cable vs. Institutional TV:</strong> Partisan Cable exhibits <strong>7.8× stronger 1-hour coupling</strong> with Wikipedia edits ($k_{ma} = +0.178, k_{am} = +0.091, R_{\text{1h}} = 0.094$) than Institutional TV ($k_{ma} = +0.077, k_{am} = +0.027\text{ n.s.}, R_{\text{1h}} = 0.012$). Even at peak crisis hours, $R_{\text{1h}} \le 0.094 &lt; 1$—fast, bidirectional, and structurally damped.</li>
+        </ul>
+      </section>
+
+      <!-- SECTION 2: CONCENTRATION VS FRAGMENTATION -->
+      <section id="structure">
+        <div class="section-kicker">Section 02</div>
+        <h2>Broadcast vs. Cable vs. Solo Creators: Persistence, Cross-Subsidy, and Segregation</h2>
+        <p>
+          For most of the late twentieth century, a handful of broad, generalist institutions (evening broadcast networks and metropolitan newspapers) aggregated massive, heterogeneous audiences. Over the past two decades, that concentrated structure gave way to two newer layers: <strong>24-hour partisan cable</strong> and <strong>independent solo ($N=1$) creators</strong> on newsletters, podcasts, and YouTube.
+        </p>
+        <p>
+          How does this structural shift alter the system's parameters—specifically how long stories stay alive ($d_m$) and whether important-but-boring public topics survive?
+        </p>
+
+        <figure class="figure-card">
+          <img src="figures/fig2_broadcast_vs_cable.png" alt="Absolute airtime on electrical grid and water infrastructure across 13 TV channels and weekly dropout rates across 3 media tiers" />
+          <figcaption>
+            <strong>Figure 2. Legacy broadcast vs. partisan cable across 13 channels (2017–2024).</strong>
+            <em>Panel A:</em> Absolute daily airtime (<code>%</code> of all TV clips) devoted to boring infrastructure (electrical grid + water supply). All four legacy broadcast networks—<code>PBS</code>, <code>CBS</code>, <code>NBC</code>, and <code>ABC</code>—rank #1 through #4 in the country.
+            <em>Panel B:</em> Weekly story dropout rate $d_m$ (lower = stickier multi-week persistence). Partisan cable drops stories 20–25% <em>slower</em> than legacy broadcast across every single topic category.
+          </figcaption>
+        </figure>
+
+        <div class="callout callout-reversal">
+          <div class="callout-title">Where the Data Pushed Back: The Persistence Reversal</div>
+          <p>
+            A common intuition about fragmented, engagement-driven media is that it has <em>higher</em> dropout ($d_m$)—chasing clicks and churning rapidly from one outrage to the next—while legacy broadcast maintains patient editorial persistence. Testing <strong>Partisan Cable (<code>FOX</code>, <code>MSNBC</code>, <code>CNN</code>)</strong> directly against <strong>Legacy Broadcast (<code>ABC</code>, <code>CBS</code>, <code>NBC</code>, <code>PBS</code>)</strong> on the exact same Wikipedia audience series reverses that sign: partisan cable exhibits <strong>20–25% lower weekly dropout $d_m$</strong> across all four topic groups (<code>Culture War: 0.475 vs. 0.591</code>; <code>Policy: 0.507 vs. 0.671</code>; <code>Shocks: 0.296 vs. 0.369</code>; <code>Infrastructure: 0.535 vs. 0.745</code>). Legacy evening news moves on after a day or two; 24-hour partisan cable locks onto multi-week identity narratives.
+          </p>
+        </div>
+
+        <h3>Cross-Subsidy on Television—and Segregation in the Creator Economy</h3>
+        <p>
+          Generalist newsrooms historically operated as bundles: sports, weather, and front-page drama paid the bills so that a desk could still cover electrical-grid maintenance and municipal water systems. When the bundle breaks, economic theory predicts that ad-supported outlets competing for intense partisan attention will drop boring beats.
+        </p>
+        <p>
+          The 13-channel television data confirm this directly (Figure 2A). Measured in <strong>absolute daily airtime</strong> devoted to electrical grid and water infrastructure, all four legacy broadcast networks take spots #1 through #4: <code>PBS (0.083%)</code>, <code>CBS (0.070%)</code>, <code>NBC (0.057%)</code>, and <code>ABC (0.056%)</code>—carrying the broadest topic portfolios ($N_{\text{eff}} = 5.5\text{–}6.3$ effective topics) and devoting <strong>2.2× to 3.2× more absolute airtime</strong> to infrastructure than <code>MSNBC (0.028%)</code> or <code>FOX News (0.026%)</code> (where 60–73% of panel airtime goes to culture-war beats).
+        </p>
+        <p>
+          Yet looking beyond television reveals an essential revision: <strong>fragmentation did not kill boring-but-important journalism—it segregated it.</strong>
+        </p>
+        <ul>
+          <li><strong>Partisan solo creators replicate cable starvation:</strong> Across Substack and Podcasts, partisan Left and Right creators devote <code>40–63%</code> of output to politics and culture war and only <code>0.9–3.6%</code> to physical infrastructure.</li>
+          <li><strong>Dedicated technical niches thrive without cross-subsidy:</strong> Solo technical Substack publications (e.g., <em>Construction Physics</em>, <em>Pragmatic Engineer</em>, <em>Don't Worry About the Vase</em>) devote <strong>80.9%</strong> of posts to tech, science, and infrastructure (<code>14.4%</code> pure infrastructure, just <code>3.3%</code> politics/culture war) with median essay depths of <code>4,000–7,300</code> words. Independent long-form podcasts (<em>Lex Fridman, Dwarkesh, Acquired, Tyler Cowen</em>) devote <strong>30.1%</strong> to tech/science/infrastructure vs. <strong>11.8%</strong> to politics/culture war (91-minute median episodes). Solo educational YouTube channels (<em>Veritasium, 3Blue1Brown, Practical Engineering, Technology Connections</em>) average <code>25.2-minute</code> deep dives that compound to <strong>2.25 million median views per video</strong>.</li>
+        </ul>
+        <p>
+          The real loss from unbundling is therefore not that deep technical reporting disappeared. It is that <strong>casual news consumers no longer stumble into it inside the same evening bundle</strong>.
+        </p>
+      </section>
+
+      <!-- SECTION 3: ATTENTION BUDGET -->
+      <section id="attention-budget">
+        <div class="section-kicker">Section 03</div>
+        <h2>Is Public Attention Zero-Sum?</h2>
+        <p>
+          Every human has 24 hours in a day, so it is tempting to assume that public attention to news is strictly zero-sum: if a war or pandemic surges, other news topics must shrink one-for-one.
+        </p>
+        <p>
+          To test this without diluting the denominator across irrelevant encyclopedic lookups (like celebrity birthdays or school homework, which dominate global Wikipedia traffic), we built a <strong>closed 21-article US-News Wikipedia basket</strong> covering major wars, domestic politics, economic issues, and infrastructure from 2017 to 2026. Inside this news-only basket, mega-shocks (COVID-19, Ukraine, Gaza) account for a substantial <code>17.2%</code> of median daily traffic and <code>47.0%</code> on peak days—giving clean statistical power to detect crowding-out if it exists.
+        </p>
+        <p>
+          Comparing that closed audience basket against fixed-slot broadcast television reveals a sharp structural split:
+        </p>
+        <ul>
+          <li><strong>Online audience news attention is <em>elastic</em>:</strong> When a mega-shock hits, total traffic across the 21-article US-News Wikipedia basket <strong>expands sharply</strong> ($\beta = +0.1834$, HAC $p &lt; 0.0001$), while competing non-shock news articles stay statistically flat ($\beta = -0.0114$, HAC $p = 0.387$). Zero individual Wikipedia news topics show statistically significant crowding-out after Benjamini–Hochberg false-discovery-rate (FDR) correction. Rather than cannibalizing other political stories, audiences absorb crises by pulling attention <em>into</em> news from non-news life—and during national elections, allied culture-war beats actually co-activate by <code>+61%</code> to <code>+116%</code>.</li>
+          <li><strong>Fixed-slot broadcast TV shows <em>selective</em> crowding-out:</strong> Television has a rigid 24-hour clock. After FDR correction across all 11 non-shock topics, non-COVID geopolitical wars (<code>Ukraine + Gaza</code>, 2021–2024) significantly crowd out <strong>Abortion</strong> ($\beta = -0.222, q_{\text{FDR}} = 0.005$) and <strong>Climate Change</strong> ($\beta = -0.074, q_{\text{FDR}} = 0.021$) on TV, while co-activating foreign-adjacent <code>UK Government</code> coverage (<code>+0.074, q = 0.007</code>).</li>
+        </ul>
+        <p>
+          <strong>A broader 10-year baseline shift:</strong> Interrupted time-series analysis on Wikipedia (2017–2026) also cautions against attributing every traffic drop to generative AI alone. Reference-heavy infrastructure articles were already declining <code>7.5–13.6%/year</code> prior to 2023 (consistent with search-engine instant answers), while post-2023 shows a broad <code>15–30%/year</code> negative slope break across <em>every</em> category—including entertainment—alongside a 15% decline in total English Wikipedia pageviews (<code>249M/day</code> in 2023 to <code>210M/day</code> in 2026).
+        </p>
+      </section>
+
+      <!-- SECTION 4: POLARIZATION GEOMETRY -->
+      <section id="polarization">
+        <div class="section-kicker">Section 04</div>
+        <h2>The Geometry of Polarization: Agenda Overlap vs. Framing Valence</h2>
+        <p>
+          Why do two rival media ecosystems sometimes feel locked in a shouting match and at other times feel like they inhabit separate universes? A single scalar "attention" variable cannot tell those two states apart. Instead, any outlet or audience's position on topic $j$ must be split into two independent components:
+        </p>
+        <div class="math-block">
+          $$\text{Salience (bandwidth): } w_j \ge 0 \quad \text{with} \quad \sum_{j=1}^{T} w_j = 1 \qquad\qquad \text{Valence (stance / framing): } s_j \in [-1, +1]$$
+        </div>
+        <p>
+          Separating $w$ from $s$ cleanly distinguishes three fundamentally different relationships between two groups:
+        </p>
+        <ul>
+          <li><strong>Shared Consensus:</strong> High agenda overlap (similar $w$) and matching framing (similar $s$).</li>
+          <li><strong>Opposed Polarization:</strong> High agenda overlap (both sides talk about the exact same topics, cosine similarity near <code>1.0</code>), but opposite framing ($s_A \approx +1, s_B \approx -1$). They are fighting over the same battlefield.</li>
+          <li><strong>Orthogonal Fragmentation:</strong> Low agenda overlap (cosine similarity drops sharply). One side spends its airtime on inflation and the border; the other spends its airtime on abortion and climate. They stop arguing about the same reality altogether.</li>
+        </ul>
+
+        <h3>A 15-Year Structural Break (2010–2024)</h3>
+        <p>
+          Did partisan cable television shift from <em>opposed</em> to <em>orthogonal</em>—or does agenda divergence simply oscillate whenever the White House changes parties? Extending GDELT TV national archives back to <strong>2010</strong> (<code>5,399</code> continuous days spanning the Obama, Trump, and Biden administrations) with a strictly neutral <code>"immigration"</code> query directly resolves that confound.
+        </p>
+
+        <figure class="figure-card">
+          <img src="figures/fig3_structural_break.png" alt="15-year agenda cosine similarity and time-invariant ideological framing valence gap between FOX News and MSNBC from 2010 to 2024" />
+          <figcaption>
+            <strong>Figure 3. Fifteen years of agenda overlap and ideological framing (2010–2024).</strong>
+            <em>Panel A:</em> Annual topic-allocation cosine similarity across 8 core policy &amp; culture-war topics. <code>FOX ↔ MSNBC</code> stayed tightly locked during both Obama (<code>0.971</code>) and Trump (<code>0.980</code>), then broke sharply in 2021–2024 (<code>0.690</code>), while <code>MSNBC ↔ CNN</code> remained locked at <code>0.943</code>.
+            <em>Panel B:</em> Directional framing gap ($s_{\text{MSNBC}} - s_{\text{FOX}}$) measured with classic, time-invariant phrases across Abortion, Immigration, Gun Control, and Climate, rising monotonically to <code>+0.810</code> in 2024.
+          </figcaption>
+        </figure>
+
+        <p>
+          Two striking patterns emerge from the 15-year record:
+        </p>
+        <ol>
+          <li><strong>2021 marked a genuine structural break, not a presidential-incumbency cycle:</strong> Throughout seven years of a Democratic presidency (Obama, 2010–2016) and four years of a Republican presidency (Trump, 2017–2020), <code>FOX News</code> and <code>MSNBC</code> allocated airtime across topics almost identically (mean cosine similarity <code>0.971</code> and <code>0.980</code>)—classic opposed polarization. Starting in 2021, <code>FOX ↔ MSNBC</code> dropped abruptly to <strong><code>0.690</code></strong> (and <code>0.780</code> even excluding Inflation), while <code>MSNBC ↔ CNN</code> remained locked at <code>0.943</code>. Asymmetric agenda capture drove the split: FOX devoted <code>38–59%</code> of panel airtime to Inflation and <code>21–35%</code> to Immigration, whereas MSNBC devoted far less to both and pivoted heavily to post-<em>Dobbs</em> Abortion coverage.</li>
+          <li><strong>Framing polarization tripled even using unchanging, decades-old vocabulary:</strong> To rule out the possibility that apparent polarization merely reflects newly coined post-2020 buzzwords, we measured directional framing valence using strictly classic, time-invariant phrase pairs (e.g., <em>pro-choice / abortion rights</em> vs. <em>pro-life / unborn</em>; <em>undocumented / asylum seekers</em> vs. <em>illegal aliens / illegal immigrants</em>; <em>assault weapons / gun control</em> vs. <em>second amendment / gun rights</em>; <em>global warming / climate crisis</em> vs. <em>oil drilling / climate hoax</em>) whose combined volume stayed flat from 2012 to 2024. Even on unchanged phrases, the framing gap $s_{\text{MSNBC}} - s_{\text{FOX}}$ climbed steadily from <strong><code>~0.30</code> (2012–2018) to <code>+0.810</code> (2024)</strong>.</li>
+        </ol>
+        <p>
+          <strong>Salience travels; valence stays polarized:</strong> Across all four topics (2017–2024), weekly topic salience co-moves strongly between FOX and MSNBC (<code>r = +0.71 to +0.86</code>), while weekly framing valence correlates weakly (<code>r = +0.20 to +0.44</code>). Interestingly, shared breaking shocks <em>widen</em> the framing gap dramatically on Abortion (<code>+0.25 → +0.88, HAC p &lt; 0.001</code>) but temporarily <em>narrow</em> it on Immigration (<code>+1.27 → +0.87, p &lt; 0.001</code>) as wire-service breaking vocabulary briefly enters both networks.
+        </p>
+      </section>
+
+      <!-- SECTION 5: PLATFORMS & INCENTIVES -->
+      <section id="platforms">
+        <div class="section-kicker">Section 05</div>
+        <h2>Platforms, Paywalls, and the Quality–Engagement Gap</h2>
+        <p>
+          In any competitive media market, the metric that determines survival shapes what gets produced. Algorithmic video feeds optimize for click-through rate and short-term watch velocity; podcast directories rely heavily on loyal repeat subscribers and host personality; email newsletters compete for direct inbox retention; and link aggregators like Hacker News expose stories to open community upvoting and commenting.
+        </p>
+        <p>
+          We tested how these architectures shape content across four distinct platforms—explicitly auditing common measurement traps like typography bias, video age, and paywall friction.
+        </p>
+
+        <h3>1. Double-Blind Semantic Outrage Across YouTube, Podcasts, and Substack</h3>
+        <p>
+          Naive keyword detectors often overstate outrage on YouTube simply because YouTube creators write headlines in <code>ALL-CAPS</code> ("Stock DOWN As AI Bubble May BURST") as a visual thumbnail convention. To separate <em>genuine semantic outrage</em> from typography, two independent blinded annotators scored a stratified random sample of <strong>300 titles</strong> (<code>20 × 5 clusters × 3 platforms</code>, stripped of platform and source labels) on a three-point rubric: <code>0</code> (Neutral/Informative), <code>1</code> (Mild Sensationalism/Clickbait), and <code>2</code> (Explicit Outrage/Tribal Attack). Inter-rater reliability was exceptionally high: <strong>92.0% exact agreement</strong>, <strong>100% within ±1</strong>, and quadratic-weighted Cohen's <strong>$\kappa = 0.906$</strong>.
+        </p>
+
+        <figure class="figure-card">
+          <img src="figures/fig4_outrage_benchmark.png" alt="Double-blind semantic outrage rates by platform and cluster and automated detector calibration audit" />
+          <figcaption>
+            <strong>Figure 4. Double-blind 300-title semantic outrage benchmark ($\kappa = 0.91$).</strong>
+            <em>Panel A:</em> Consensus rates of strict outrage (score $\ge 1.5$) and any sensational/clickbait framing ($\ge 1.0$) across 15 Platform × Cluster strata. Every technical and institutional cluster scores <strong>0.0% strict outrage</strong>.
+            <em>Panel B:</em> Calibration audit showing how adding <code>ALL-CAPS</code>/<code>!</code> inflates false positives nearly 3× (purple squares, $r = 0.72$), whereas a lexicon-only detector tracks human consensus tightly (blue circles, $r = 0.91$).
+          </figcaption>
+        </figure>
+
+        <ul>
+          <li><strong>Platform architecture genuinely shifts framing even without typography bias:</strong> Holding political ideology constant (comparing Partisan Left + Right across platforms, <code>n = 40</code> per platform), <strong>YouTube Long-Form</strong> (mean <code>1.01</code>, <code>85%</code> sensational, <code>15.0%</code> strict outrage) significantly exceeds <strong>Substack</strong> (mean <code>0.35</code>, <code>25%</code> sensational, <code>7.5%</code> strict outrage; Mann–Whitney $p = 1.08 \times 10^{-6}$). <strong>Podcasts</strong> (mean <code>0.78</code>, <code>52.5%</code> sensational, <strong><code>22.5%</code> strict outrage</strong>—peaking at <code>35%</code> on Partisan Right) also exceed Substack ($p = 0.0052$).</li>
+          <li><strong>Same creator, different platform:</strong> Tracking individual creators who publish across multiple platforms (<code>n = 1,979</code> pure long-form YouTube videos, zero Shorts) confirms that moving onto YouTube triggers massive <code>ALL-CAPS</code> packaging (<em>Breaking Points:</em> <code>12.8% → 95.8%</code>; <em>Pod Save America:</em> <code>2.2% → 33.3%</code>, alongside a near-tripling of lexical outrage from <code>5.0% → 14.4%</code>).</li>
+          <li><strong>Technical and institutional clusters stay clean everywhere:</strong> All five non-partisan technical/institutional clusters—<code>Substack Technical/Infra</code>, <code>Substack Heterodox Policy</code>, <code>Podcasts Indie Long-Form</code>, <code>Podcasts Legacy Institutional</code>, and <code>YouTube Edu/Tech Solo</code>—score <strong>0.0% strict outrage</strong>.</li>
+        </ul>
+
+        <h3>2. Time Horizons: Daily Churn vs. Evergreen Compounding</h3>
+        <p>
+          Controlling for video age across <code>1,979</code> pure long-form YouTube videos reveals the classic tension between short-term velocity and long-term value. Measured in <strong>daily views/day</strong>, partisan commentary (<code>135K/day</code>) and cable TV clips (<code>111K/day</code>) vastly outpace solo educational/technical creators (<code>11.8K/day</code>). Yet those 25-minute technical essays act as <strong>evergreen compounding assets</strong>, accumulating <code>2.25M</code> median lifetime views over a year—illustrating why high-quality work often loses on a 24-hour scoreboard while winning over multi-year horizons.
+        </p>
+
+        <h3>3. Substack Depth vs. Paywalls, and the Hacker News Controversy Audit</h3>
+        <p>
+          On Substack (filtering strictly to written newsletter essays and excluding audio posts), <strong>depth is rewarded by readers</strong>: within the same author, longer essays significantly correlate with higher likes (<code>r = +0.172, p = 0.009</code>), comments (<code>+0.145, p = 0.021</code>), and restacks per like (<code>+0.203, p = 0.0023</code>, positive for 15 of 18 authors) with no rise in controversy. However, comparing <strong>free vs. paywalled posts</strong> within the same authors (<code>n = 13</code>) finds <strong>no significant difference</strong> in word count ($p = 0.34$), lexical outrage ($p = 0.57$), or comment-to-like controversy ratio ($p = 0.50$)—only lower external restacking behind paywalls ($p = 0.027$).
+        </p>
+        <p>
+          On <strong>Hacker News</strong>, an untruncated corpus of <strong>16,800 stories</strong> (<code>points ≥ 5</code>, 2020–2026, eliminating front-page selection bias) initially shows legacy newspapers generating far higher controversy ratios (<code>comments / points</code>) than primary tech blogs. Splitting legacy journalism into <strong>Hard-Paywall</strong> (<code>NYT</code>, <code>WSJ</code>, <code>FT</code>, <code>Economist</code>, <code>Bloomberg</code>, <code>WaPo</code>, <code>Atlantic</code>, <code>New Yorker</code>, <code>Wired</code>) vs. <strong>Free / Wire / Nonprofit</strong> (<code>BBC</code>, <code>Guardian</code>, <code>Reuters</code>, <code>AP</code>, <code>NPR</code>, <code>ProPublica</code>) uncovers a major confound (Figure 5A):
+        </p>
+        <ul>
+          <li><strong>Hard paywalls drive ~2/3 of the legacy-news controversy spike:</strong> Controlling for topic genre and <code>log(points)</code>, <code>Legacy Hard-Paywall News</code> adds <strong><code>+0.475</code></strong> ($p &lt; 0.0001$) to <code>log(comments/points + 0.05)</code>—more than <strong>3×</strong> the effect of <code>Legacy Free / Wire / Nonprofit</code> (<strong><code>+0.151</code></strong>, which sits slightly <em>below</em> <code>Ad-Driven News</code> at <code>+0.180</code>)—while suffering a depressed front-page promotion rate (<code>11.0% vs. 15.4%</code>). Readers who hit a paywall upvote less and leave archive/paywall complaints in the thread.</li>
+          <li><strong>Independent long-form matches primary tech:</strong> <code>Indie Long-Form / Substack</code> (<code>+0.066, p = 0.19</code>) is statistically indistinguishable from <code>Primary Tech / Research</code>, matching its front-page success rate (<code>26.9% vs. 28.3%</code>).</li>
+          <li><strong>Reputation longevity is statistically null:</strong> Across <code>144</code> domains active on HN (2020–2026, $\ge 10$ submissions), multi-year survival shows <strong>zero correlation</strong> with median score ($r = -0.068, p = 0.42$), front-page rate ($r = -0.020, p = 0.81$), or low controversy ($r = -0.003, p = 0.97$).</li>
+        </ul>
+
+        <figure class="figure-card">
+          <img src="figures/fig5_hn_paywalls_and_crossover.png" alt="Hacker News multivariate regression disentangling paywall friction and cross-cluster shock transmission on FOX and MSNBC" />
+          <figcaption>
+            <strong>Figure 5. Paywall friction on Hacker News &amp; cross-cluster shock trapping on television.</strong>
+            <em>Panel A:</em> Multivariate OLS coefficients on <code>log(comments/points + 0.05)</code> across <code>16,800</code> untruncated HN stories (reference: Primary Tech/Research). Hard-paywall news (<code>+0.475</code>) is 3.1× free legacy news (<code>+0.151</code>).
+            <em>Panel B:</em> Shock synchronization vs. delayed spillover between <code>FOX News</code> and <code>MSNBC</code>. Shared external events synchronize both networks on the same day (purple), but truly one-sided stories (red) cross over no more often than random chance (gray circular-shift permutation null).
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- SECTION 6: INFORMATION FLOW & BRIDGES -->
+      <section id="information-flow">
+        <div class="section-kicker">Section 06</div>
+        <h2>Information Flow, Network Isolation, and Collective Adaptation</h2>
+        <p>
+          In a large, diverse society, the crucial question is not <em>"How do we make everyone agree?"</em> Disagreement and specialization are how complex systems explore new ideas. The existential question is structural: <strong>when one community discovers an important fact or solution, can that information cross cluster boundaries?</strong>
+        </p>
+        <p>
+          Healthy collective adaptation requires four stages: (1) <em>problem identification</em>, (2) <em>solution generation</em>, (3) <em>selection</em>, and (4) <em>propagation</em>. Modern fragmented media is remarkably good at the first two—niche communities spot technical, economic, and cultural issues faster than legacy gatekeepers ever did. The bottleneck is <strong>propagation across boundaries</strong>. We tested this bottleneck with two completely independent empirical datasets.
+        </p>
+
+        <h3>Proof 1: One-Sided Stories Stay Trapped on Television</h3>
+        <p>
+          To separate simultaneous reactions to shared external events from genuine cross-network spillover, we isolated every daily coverage shock on <code>FOX News</code> or <code>MSNBC</code> where the rival network was calm on both day $t-1$ and day $t$, and measured how often the story crossed over during days $t+1$ through $t+5$—benchmarking against <strong>200 circular-shift random permutations</strong> (Figure 5B):
+        </p>
+        <ul>
+          <li><strong>External reality still synchronizes clusters on Day 0:</strong> Major reality shocks (<code>52–71%</code>) and breaking culture-war events (<code>49%</code>) trigger simultaneous same-day spikes on both networks.</li>
+          <li><strong>Truly one-sided stories almost never cross over on Days 1–5:</strong> On culture-war topics, <code>FOX → MSNBC</code> delayed crossover is just <strong><code>13.5%</code> vs. a <code>21.3%</code> random permutation null</strong> (<code>Abortion: 0.0%</code>, <code>Border: 0.0%</code>, <code>Gun Control: 16.7% vs. 19.3%</code>), and <code>MSNBC → FOX</code> (<code>28.2% vs. 21.9%</code> null) yields 0 out of 4 statistically significant topics. Boring infrastructure shocks (<code>13.3% vs. 17.1%</code> null) also stay trapped. Only two policy beats (Climate and AI, <code>MSNBC → FOX</code>) significantly beat chance ($p &lt; 0.05$).</li>
+        </ul>
+
+        <h3>Proof 2: Zero Direct Overlap in Substack's Subscriber-Routing Graph</h3>
+        <p>
+          Text similarity only shows what writers talk about; Substack's public <strong>Recommendations API</strong> reveals where writers actively send their subscribers. Mapping <strong>349 directed recommendation edges</strong> across our seed publications uncovers stark topological isolation (Figure 6):
+        </p>
+
+        <figure class="figure-card">
+          <img src="figures/fig6_substack_bridge_network.png" alt="Substack recommendations network topology and pairwise shared publication counts showing heterodox policy as the sole bridge cluster" />
+          <figcaption>
+            <strong>Figure 6. Substack subscriber-routing network (349 directed recommendation edges).</strong>
+            <em>Panel A:</em> Cluster-level routing topology. <code>Partisan Left</code>, <code>Partisan Right</code>, and <code>Technical &amp; Infrastructure</code> share <strong>zero</strong> direct edges and <strong>zero</strong> shared recommended publications with one another (<code>Jaccard = 0.000</code>).
+            <em>Panel B:</em> Pairwise overlap counts. <strong>Heterodox Policy</strong> (e.g., <em>Noahpinion, Slow Boring, Silver Bulletin, Astral Codex Ten, Chartbook</em>) is the sole empirical bridge connecting technical specialists to both political ecosystems.
+          </figcaption>
+        </figure>
+
+        <ul>
+          <li><code>Partisan Left ↔ Partisan Right</code>: <strong>0</strong> shared recommendations (<code>Jaccard = 0.000</code>), <strong>0</strong> direct edges.</li>
+          <li><code>Technical/Infra ↔ Partisan Left</code>: <strong>0</strong> shared recommendations (<code>Jaccard = 0.000</code>), <strong>0</strong> direct edges.</li>
+          <li><code>Technical/Infra ↔ Partisan Right</code>: <strong>0</strong> shared recommendations (<code>Jaccard = 0.000</code>), <strong>0</strong> direct edges.</li>
+          <li><strong>The Empirical Bridge Node:</strong> <code>Heterodox Policy</code> is the <em>only</em> cluster connecting technical specialists to political audiences—sharing <strong>8</strong> recommended publications (including 6 direct bidirectional seed edges) with <code>Technical/Infra</code>, <strong>9</strong> with <code>Partisan Left</code>, and <strong>4</strong> with <code>Partisan Right</code>.</li>
+        </ul>
+
+        <h3>Three Possible Trajectories</h3>
+        <p>
+          We are roughly 15 to 20 years into the fragmented digital information regime—early enough that its long-run equilibrium is not yet locked in. The dynamics measured here point toward three distinct structural futures:
+        </p>
+
+        <div class="futures-grid">
+          <div class="future-card">
+            <h4>1. Spontaneous Re-Integration</h4>
+            <p>
+              Bridge-building translator clusters (<code>Heterodox Policy</code>-style ecosystems), depth-rewarding subscription platforms (<code>0%</code> strict outrage in technical niches), and cross-cluster discovery tools mature fast enough to preserve specialized exploration while restoring shared reality.
+            </p>
+          </div>
+          <div class="future-card">
+            <h4>2. Permanent Fragmentation</h4>
+            <p>
+              Agenda siloing (<code>cos = 0.69</code>), widening framing polarization (<code>+0.81</code>), and zero-overlap routing between technical experts and political audiences harden permanently—stalling democratic coordination on energy grids, infrastructure, climate, and AI governance.
+            </p>
+          </div>
+          <div class="future-card">
+            <h4>3. Top-Down Control</h4>
+            <p>
+              Prolonged coordination failure breeds institutional crises that create public demand for centralized information control—restoring top-down signal flow at the steep cost of suppressing distributed exploration and error correction.
+            </p>
+          </div>
+        </div>
+
+        <p>
+          The open structural challenge is a race between two speeds: <strong>whether bridge-building and cross-cluster propagation mechanisms scale faster than agenda siloing and technical-vs.-political isolation harden.</strong>
+        </p>
+      </section>
+
+      <!-- SECTION 7: REPRODUCIBILITY -->
+      <section id="reproducibility">
+        <div class="section-kicker">Section 07</div>
+        <h2>Data, Methodology, &amp; Reproducibility</h2>
+        <p>
+          Every number, statistical test, CSV table, and figure on this page is generated directly from open-source Python scripts in this repository. All underlying sources are public APIs or included directly in the repository.
+        </p>
+
+        <h3>Datasets &amp; Statistical Safeguards</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Dataset</th>
+                <th>Scope &amp; Resolution</th>
+                <th>Key Safeguards</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>GDELT TV 2.0 Archive</strong></td>
+                <td>2010–2024 daily (13 channels incl. ABC/CBS/NBC/PBS) + 1,680 exact UTC hours across 10 breaking crises</td>
+                <td>Causal 90-day detrending (tested across 30d/90d/180d/level), exact matrix-log $J=\log(\Phi)$, US Eastern diurnal residualization, HAC standard errors</td>
+              </tr>
+              <tr>
+                <td><strong>Wikimedia Pageviews &amp; Revisions</strong></td>
+                <td>2017–2026 daily (28+ topics, closed 21-article US-News basket) + 15,690 exact-timestamp hourly edits</td>
+                <td>Strict chronological train/test splits (2017–22 vs. 2023–24), Newey-West HAC Diebold–Mariano + MAE, Benjamini–Hochberg FDR, interrupted time series</td>
+              </tr>
+              <tr>
+                <td><strong>Hacker News (Algolia API)</strong></td>
+                <td>16,800 untruncated stories (<code>points ≥ 5</code>, 2020–2026) + 13,496 hourly crisis items</td>
+                <td>Eliminates front-page collider bias; separates hard-paywall vs. free/wire legacy domains; controls for topic genre and <code>log(points)</code></td>
+              </tr>
+              <tr>
+                <td><strong>YouTube, Podcasts, &amp; Substack</strong></td>
+                <td>1,979 pure long-form YouTube videos (zero Shorts), 5,476 podcast episodes, 1,800 Substack posts, 349 recommendation edges</td>
+                <td>Age-matched daily velocity vs. lifetime views; newsletter-only filtering; within-author paired Wilcoxon tests; bug-audited topic lexicons</td>
+              </tr>
+              <tr>
+                <td><strong>Double-Blind Outrage Benchmark</strong></td>
+                <td>300 stratified titles (<code>20 × 5 clusters × 3 platforms</code>), included in <code>data/benchmark/</code></td>
+                <td>Source/platform stripped; two independent blinded annotators (quadratic $\kappa = 0.906$, 92% exact agreement); validates automated detectors</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-method">
+          <div class="callout-title">Limitations &amp; Open Extensions</div>
+          <p>
+            Proxy measurements always carry trade-offs: Wikipedia pageviews and edits over-represent information-seeking and digitally active audiences; GDELT TV legacy broadcast feeds rely on San Francisco network affiliates (<code>KGO</code>, <code>KPIX</code>, <code>KNTV</code>, <code>KQED</code>) carrying national network broadcasts; Substack's recommendation graph reflects seed-selected publications rather than the entire platform; and television/online dynamics outside the US may exhibit different tier structures. Forking the repository to test international markets, TikTok/X short-form feeds, or nonlinear saturation models is actively encouraged.
+          </p>
+        </div>
+
+        <h3>Reproducing the Analysis Locally</h3>
+<pre><code># 1. Install dependencies (Python 3.11+ with uv)
+uv sync
+
+# 2. Fetch and cache raw public API datasets locally under data/raw/
+uv run python -m src.fetch_panel
+uv run python -m src.fetch_creators
+uv run python -m src.fetch_data
+
+# 3. Run all empirical experiments, hourly intraday study, and outrage benchmark
+uv run python -m src.run_experiments
+uv run python -m src.hourly_intraday
+uv run python -m src.outrage_benchmark
+
+# 4. Regenerate all publication figures into docs/figures/
+uv run python -m src.make_figures</code></pre>
+        <p>
+          All generated summary tables are already committed under <code>results/</code> and the 300-title blinded benchmark dataset is tracked under <code>data/benchmark/</code>, so you can inspect results or re-run the benchmark and figure pipeline immediately without fetching external APIs.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>The Media Landscape</strong> — Open-source systems model and empirical validation suite. Released under the MIT License.
+      </div>
+      <div>
+        Built from validated datasets in <code>results/</code> &amp; <code>data/benchmark/</code>. Click any figure to zoom.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Click-to-zoom Figure Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Expanded figure view">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+
+  <script>
+    // 1. Reading progress bar
+    const progressBar = document.getElementById("progress-bar");
+    window.addEventListener("scroll", () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+      progressBar.style.width = pct + "%";
+    }, { passive: true });
+
+    // 2. Scrollspy for Table of Contents
+    const tocLinks = Array.from(document.querySelectorAll(".toc a"));
+    const sections = tocLinks.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = "#" + entry.target.id;
+          tocLinks.forEach(link => link.classList.toggle("active", link.getAttribute("href") === id));
+        }
+      });
+    }, { rootMargin: "-18% 0px -70% 0px" });
+    sections.forEach(sec => observer.observe(sec));
+
+    // 3. Lightbox zoom for figures
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    document.querySelectorAll(".figure-card img").forEach(img => {
+      img.addEventListener("click", () => {
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        lightbox.classList.add("open");
+      });
+    });
+    lightbox.addEventListener("click", () => lightbox.classList.remove("open"));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") lightbox.classList.remove("open");
+    });
+
+    // 4. Auto-detect GitHub Pages URL to link the top button directly to the GitHub repository
+    if (window.location.hostname.endsWith(".github.io")) {
+      const owner = window.location.hostname.replace(".github.io", "");
+      const repo = window.location.pathname.split("/").filter(Boolean)[0];
+      if (owner && repo) {
+        const repoBtn = document.getElementById("repo-link");
+        repoBtn.href = `https://github.com/${owner}/${repo}`;
+        repoBtn.target = "_blank";
+        repoBtn.rel = "noopener noreferrer";
+        repoBtn.textContent = "GitHub Repo ↗";
+      }
+    }
+  </script>
+</body>
+</html>

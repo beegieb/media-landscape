@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+
+# Raw cached API payloads (regenerable via src/fetch_panel.py, src/fetch_creators.py, src/fetch_data.py)
+data/raw/
+
+# Local archive of legacy blog drafts and superseded exploration files (for off-repo backup)
+_archive/

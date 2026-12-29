@@ -1,0 +1,11 @@
+cluster_a,cluster_b,n_recs_a,n_recs_b,shared_recommended_pubs,jaccard_overlap
+boring_tech,heterodox_policy,31,133,8,0.05128205128205128
+boring_tech,midsize_team,31,4,0,0.0
+boring_tech,partisan_left,31,66,0,0.0
+boring_tech,partisan_right,31,81,0,0.0
+heterodox_policy,midsize_team,133,4,0,0.0
+heterodox_policy,partisan_left,133,66,9,0.04736842105263158
+heterodox_policy,partisan_right,133,81,4,0.01904761904761905
+midsize_team,partisan_left,4,66,1,0.014492753623188406
+midsize_team,partisan_right,4,81,0,0.0
+partisan_left,partisan_right,66,81,0,0.0
